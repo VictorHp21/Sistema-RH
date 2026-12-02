@@ -136,4 +136,12 @@ public class EmpresaController {
         return ResponseEntity.ok(service.empresaDoUsuario(email));
     }
 
+    @GetMapping("/up")
+    public Map<String, String> verificarStatus(){
+        return Map.of(
+                "status", "UP",
+                "servico", "API sistema RH"
+        );
+    }
+
 }
