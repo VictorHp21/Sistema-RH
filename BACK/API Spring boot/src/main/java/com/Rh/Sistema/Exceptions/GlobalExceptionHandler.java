@@ -14,4 +14,11 @@ public class GlobalExceptionHandler {
                 .badRequest()
                 .body(Map.of("mensagem", ex.getMessage()));
     }
+
+    @ExceptionHandler(RuntimeException.class)
+    public ResponseEntity<Map<String, String>> handleRuntime(RuntimeException ex) {
+        return ResponseEntity
+                .badRequest()
+                .body(Map.of("mensagem", ex.getMessage() != null ? ex.getMessage() : "Erro inesperado."));
+    }
 }

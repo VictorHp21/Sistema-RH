@@ -246,9 +246,9 @@ async function getFilteredEmployees() {
 
 async function renderEmployeeList() {
 
-  
 
-  
+
+
 
   const employees = await getFilteredEmployees();
 
@@ -264,7 +264,7 @@ async function renderEmployeeList() {
       </div>
       `;
 
-      await new Promise(resolve => setTimeout(resolve, 200));
+    await new Promise(resolve => setTimeout(resolve, 200));
 
     const employees = await getFilteredEmployees();
 
@@ -474,6 +474,12 @@ async function saveEmployee() {
   const email = document.getElementById('emp-email')?.value.trim();
   if (!name) { Toast.error('Nome é obrigatório'); return; }
 
+  const cargoId = document.getElementById("emp-position").value;
+  const deptId = document.getElementById("emp-dept-select").value;
+
+  if (!cargoId) { Toast.error('Cargo é obrigatório', 'Selecione um cargo.'); return; }
+  if (!deptId) { Toast.error('Departamento é obrigatório', 'Selecione um departamento.'); return; }
+
 
   const payload = {
     nome: document.getElementById("emp-name").value,
@@ -485,23 +491,26 @@ async function saveEmployee() {
     observacoes: document.getElementById("emp-notes").value,
     email: document.getElementById("emp-email").value,
     telefone: document.getElementById("emp-phone").value,
-    cargoId: Number(document.getElementById("emp-position").value),
-    departamentoId: Number(document.getElementById("emp-dept-select").value),
+    cargoId: Number(cargoId),
+    departamentoId: Number(deptId),
     empresaId: App.session.companyId
   };
 
-  if (editingId) {
-    await App.updateEmployee(editingId, payload);
-    Toast.success("Funcionário atualizado!");
-  } else {
-    await App.createEmployee(payload);
-    Toast.success("Funcionário cadastrado!");
-  }
+  try {
+    App.showLoader("Salvando funcionário...");
 
+    if (editingId) {
+      await App.updateEmployee(editingId, payload);
+      Toast.success("Funcionário atualizado!");
+    } else {
+      await App.createEmployee(payload);
+      Toast.success("Funcionário cadastrado!");
+    }
 
-  Modal.close('modal-employee');
-  renderEmployeeList();
-  // Update subtitle
+    Modal.close('modal-employee');
+    await renderEmployeeList();
+
+    // Update subtitle
   const subtitle = document.querySelector('.page-subtitle');
 
   if (subtitle) {
@@ -515,6 +524,15 @@ async function saveEmployee() {
     subtitle.textContent =
       `${activeCount} ativo${activeCount !== 1 ? 's' : ''} · ${awayCount} afastado${awayCount !== 1 ? 's' : ''}`;
   }
+
+  } catch (e) {
+    console.error(e);
+    Toast.error("Não foi possível salvar", e.message);
+  } finally {
+    App.hideLoader();
+  }
+
+  
 
 }
 
