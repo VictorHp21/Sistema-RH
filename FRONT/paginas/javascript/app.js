@@ -411,6 +411,13 @@ const App = {
 
 
 /* ==================== TOAST ==================== */
+
+function handleApiError(error, fallback = "Ocorreu um erro inesperado.") {
+  console.error(error);
+  Toast.error("Erro", error?.message || fallback);
+}
+
+
 const Toast = {
   container: null,
 

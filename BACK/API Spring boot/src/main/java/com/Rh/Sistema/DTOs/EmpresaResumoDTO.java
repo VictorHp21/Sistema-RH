@@ -1,6 +1,8 @@
 package com.Rh.Sistema.DTOs;
 
-public class EmpresaResumoDTO {
+import java.io.Serializable;
+
+public class EmpresaResumoDTO implements Serializable {
 
     private Long id;
     private String nome;
