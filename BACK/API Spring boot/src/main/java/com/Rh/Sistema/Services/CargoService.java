@@ -6,6 +6,7 @@ import com.Rh.Sistema.Entities.Empresa;
 import com.Rh.Sistema.Repositories.CargoRepository;
 import com.Rh.Sistema.Repositories.DepartamentoRepository;
 import com.Rh.Sistema.Repositories.EmpresaRepository;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -26,6 +27,7 @@ public class CargoService {
         this.departamentoRepository = departamentoRepository;
     }
 
+    @CacheEvict(value = "empresa-resumo", key = "#empresaId")
     public Cargo cadastrar(Long empresaId, Long departamentoId, Cargo cargo){
 
         Empresa empresa = empresaRepository.findById(empresaId)
@@ -58,6 +60,7 @@ public class CargoService {
     }
 
 
+    @CacheEvict(value = "empresa-resumo", allEntries = true)
     public Cargo editarCargo(Long id, Long departamentoId, Cargo cargo){
         Cargo cargoExiste = cargoRepository.findById(id)
                 .orElseThrow(()-> new RuntimeException("Cargo não encontrado"));
@@ -78,6 +81,7 @@ public class CargoService {
         return cargoRepository.save(cargoExiste);
     }
 
+    @CacheEvict(value = "empresa-resumo", allEntries = true)
     public boolean excluirCargo(Long id){
         if(cargoRepository.existsById(id)){
             Cargo cargo = cargoRepository.findById(id).get();

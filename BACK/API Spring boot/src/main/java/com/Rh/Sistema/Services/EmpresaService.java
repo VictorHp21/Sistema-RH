@@ -6,6 +6,8 @@ import com.Rh.Sistema.DTOs.RelatorioFolhaSalarioDTO;
 import com.Rh.Sistema.Entities.*;
 import com.Rh.Sistema.Repositories.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -119,6 +121,7 @@ public class EmpresaService {
     }
 
 
+    @CacheEvict(value = "empresa-resumo", key = "#id")
     public boolean excluirEmpresa(Long id){
         if(repository.existsById(id)){
             Empresa empresa = repository.findById(id).get();
@@ -132,6 +135,7 @@ public class EmpresaService {
         return false;
     }
 
+    @CacheEvict(value = "empresa-resumo", key = "#id")
     public Empresa editarEmpresa(Long id, Empresa empresa){
         Empresa empresaExiste = repository.findById(id)
                 .orElseThrow(()-> new RuntimeException("Empresa não encontrada"));
@@ -176,6 +180,7 @@ public class EmpresaService {
         return repository.save(empresaExiste);
     }
 
+    @Cacheable(value = "empresa-resumo", key = "#empresaId")
     public EmpresaResumoDTO buscarResumo(Long empresaId) {
 
         Empresa empresa = repository.findById(empresaId)

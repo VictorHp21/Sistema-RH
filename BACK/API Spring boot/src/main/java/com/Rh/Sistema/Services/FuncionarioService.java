@@ -7,6 +7,7 @@ import com.Rh.Sistema.DTOs.FuncionarioResponseDTO;
 import com.Rh.Sistema.DTOs.TempoEmpresaDTO;
 import com.Rh.Sistema.Entities.*;
 import com.Rh.Sistema.Repositories.*;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -120,6 +121,7 @@ public class FuncionarioService {
 
 
 
+    @CacheEvict(value = "empresa-resumo", key = "#dto.empresaId")
     public Funcionario cadastrarFuncionario(com.Rh.Sistema.DTOs.FuncionarioDTO dto) {
 
         Cargo cargo = cargoRepository.findById(dto.getCargoId())
@@ -184,6 +186,7 @@ public class FuncionarioService {
         return funcionarioRepository.save(funcionario);
     }
 
+    @CacheEvict(value = "empresa-resumo", allEntries = true)
     public Funcionario editarFuncionario(Long id,
                                          FuncionarioDTO dto) {
 
@@ -215,6 +218,7 @@ public class FuncionarioService {
 
 
 
+    @CacheEvict(value = "empresa-resumo", allEntries = true)
     public boolean excluirFuncionario(Long id) {
 
         if (funcionarioRepository.existsById(id)) {

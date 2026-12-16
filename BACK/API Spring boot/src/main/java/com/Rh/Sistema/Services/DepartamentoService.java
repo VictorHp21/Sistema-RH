@@ -8,6 +8,7 @@ import com.Rh.Sistema.Repositories.CargoRepository;
 import com.Rh.Sistema.Repositories.DepartamentoRepository;
 import com.Rh.Sistema.Repositories.EmpresaRepository;
 import com.Rh.Sistema.Repositories.FuncionarioRepository;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -29,6 +30,7 @@ public class DepartamentoService {
         this.funcionarioRepository = funcionarioRepository;
     }
 
+    @CacheEvict(value = "empresa-resumo", key = "#empresaId")
     public Departamento cadastrar(Long empresaId, Departamento departamento) {
 
         Empresa empresa = empresaRepository.findById(empresaId)
@@ -72,6 +74,7 @@ public class DepartamentoService {
                         new RuntimeException("Departamento não encontrado"));
     }
 
+    @CacheEvict(value = "empresa-resumo", allEntries = true)
     public Departamento editarDepartamento(Long id, Departamento departamento) {
 
         Departamento departamentoExiste = departamentoRepository.findById(id)
@@ -103,6 +106,7 @@ public class DepartamentoService {
         return departamentoRepository.save(departamentoExiste);
     }
 
+    @CacheEvict(value = "empresa-resumo", allEntries = true)
     public boolean excluirDepartamento(Long id){
         if(departamentoRepository.existsById(id)){
             Departamento departamento = departamentoRepository.findById(id).get();
