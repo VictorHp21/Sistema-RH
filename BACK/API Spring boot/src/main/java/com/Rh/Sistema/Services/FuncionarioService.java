@@ -6,6 +6,7 @@ import com.Rh.Sistema.DTOs.FuncionarioDTO;
 import com.Rh.Sistema.DTOs.FuncionarioResponseDTO;
 import com.Rh.Sistema.DTOs.TempoEmpresaDTO;
 import com.Rh.Sistema.Entities.*;
+import com.Rh.Sistema.Exceptions.RegraNegocioException;
 import com.Rh.Sistema.Repositories.*;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
@@ -124,6 +125,20 @@ public class FuncionarioService {
     @CacheEvict(value = "empresa-resumo", key = "#dto.empresaId")
     public Funcionario cadastrarFuncionario(com.Rh.Sistema.DTOs.FuncionarioDTO dto) {
 
+        //validação campos obrigátorios para cadastro
+
+        if (dto.getCargoId() == null) {
+            throw new RegraNegocioException("Selecione um cargo.");
+        }
+        if (dto.getDepartamentoId() == null) {
+            throw new RegraNegocioException("Selecione um departamento.");
+        }
+        if (dto.getSalario() == null) {
+            throw new RegraNegocioException("Informe o salário.");
+        }
+
+        //
+
         Cargo cargo = cargoRepository.findById(dto.getCargoId())
                 .orElseThrow(() ->
                         new RuntimeException("Cargo não encontrado"));
@@ -191,6 +206,16 @@ public class FuncionarioService {
                                          FuncionarioDTO dto) {
 
         Funcionario funcionarioExiste = buscarFuncionario(id);
+
+        if (dto.getCargoId() == null) {
+            throw new RegraNegocioException("Selecione um cargo.");
+        }
+        if (dto.getDepartamentoId() == null) {
+            throw new RegraNegocioException("Selecione um departamento.");
+        }
+        if (dto.getSalario() == null) {
+            throw new RegraNegocioException("Informe o salário.");
+        }
 
         Cargo cargo = cargoRepository.findById(dto.getCargoId())
                 .orElseThrow(() ->

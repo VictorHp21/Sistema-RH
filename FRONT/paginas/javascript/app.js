@@ -60,7 +60,7 @@ const App = {
       JSON.stringify(this.session)
     );
 
-    
+
   },
 
   logout() {
@@ -81,7 +81,7 @@ const App = {
     return await res.json();
   },
 
- 
+
   getCompanyTheme() {
     const data = this.getData();
     const c = data.companies.find(c => c.id === this.session.companyId);
@@ -134,7 +134,7 @@ const App = {
     });
   },
 
-  
+
   requireAuth() {
     if (!this.loadSession()) {
       window.location.href = '/paginas/index.html';
@@ -314,11 +314,15 @@ const App = {
     });
 
     if (!res.ok) {
-      const msg = await res.text();
-      throw new Error(msg || "Erro ao cadastrar funcionário");
+      let msg = "Erro ao cadastrar funcionário.";
+      try {
+        const err = await res.json();
+        msg = err.mensagem || msg;
+      } catch { }
+      throw new Error(msg);
     }
 
-    return await res.json();
+    return res.json();
   },
 
   async updateEmployee(id, payload) {
@@ -331,11 +335,15 @@ const App = {
     });
 
     if (!res.ok) {
-      const msg = await res.text();
-      throw new Error(msg || "Erro ao atualizar funcionário");
+      let msg = "Erro ao cadastrar funcionário.";
+      try {
+        const err = await res.json();
+        msg = err.mensagem || msg;
+      } catch { }
+      throw new Error(msg);
     }
 
-    return await res.json();
+    return res.json();
   },
 
   async deleteEmployee(id) {
